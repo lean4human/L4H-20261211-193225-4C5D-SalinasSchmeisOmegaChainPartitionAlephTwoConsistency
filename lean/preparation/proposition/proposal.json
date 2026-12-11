@@ -1,0 +1,105 @@
+{
+  "clauses": [
+    {
+      "excerpt": "ZFC denotes Zermelo–Fraenkel set theory with the axiom of choice.",
+      "id": "zfc-model",
+      "lean_fragment": "  let assign := fun {V : Type} (env : ℕ → V) (i : ℕ) (a : V) (j : ℕ) =>\n    if j = i then a else env j\n  let firstOrder := fun {V : Type} (mem : V → V → Prop) (p : (ℕ → V) → Prop) =>\n    ∀ closed : ((ℕ → V) → Prop) → Prop,\n      (∀ i j : ℕ, closed (fun env : ℕ → V => env i = env j)) →\n      (∀ i j : ℕ, closed (fun env : ℕ → V => mem (env i) (env j))) →\n      (∀ q, closed q → closed (fun env => ¬ q env)) →\n      (∀ q r, closed q → closed r → closed (fun env => q env ∧ r env)) →\n      (∀ (i : ℕ) q, closed q → closed (fun env => ∃ a : V, q (assign env i a))) →\n      closed p\n  let isZfc := fun {V : Type} (mem : V → V → Prop) =>\n    (∀ a b, (∀ x, mem x a ↔ mem x b) → a = b) ∧\n    (∃ a, isEmpty mem a) ∧\n    (∀ a b, ∃ p, unorderedPair mem p a b) ∧\n    (∀ a, ∃ u, ∀ x, mem x u ↔ ∃ b, mem b a ∧ mem x b) ∧\n    (∀ a, ∃ p, ∀ x, mem x p ↔ subset mem x a) ∧\n    (∃ a, (∃ e, mem e a ∧ isEmpty mem e) ∧\n      ∀ x, mem x a → ∃ s, mem s a ∧ isSuccessor mem s x) ∧\n    (∀ a, (∃ x, mem x a) → ∃ x, mem x a ∧ ∀ y, mem y x → ¬ mem y a) ∧\n    (∀ (p : (ℕ → V) → Prop) (env : ℕ → V) (a : V), firstOrder mem p →\n      ∃ b, ∀ x, mem x b ↔ mem x a ∧ p (assign env 0 x)) ∧\n    (∀ (p : (ℕ → V) → Prop) (env : ℕ → V) (a : V), firstOrder mem p →\n      (∀ x, mem x a → ∃! y, p (assign (assign env 0 x) 1 y)) →\n      ∃ b, ∀ y, mem y b ↔ ∃ x, mem x a ∧ p (assign (assign env 0 x) 1 y)) ∧\n    (∀ a, (∀ x, mem x a → ∃ y, mem y x) →\n      ∃ g, ∀ x, mem x a →\n        ∃ y, mem y x ∧ relates mem g x y ∧ (∀ z, relates mem g x z → z = y))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A poset has no maximal element when each element has a strictly larger element in that poset. The empty poset is allowed and has the empty partition.",
+      "id": "posets-without-maximal-elements",
+      "lean_fragment": "  let isPartialOrder := fun {V : Type} (mem : V → V → Prop) (a r : V) =>\n    (∀ x, mem x a → relates mem r x x) ∧\n    (∀ x y, mem x a → mem y a → relates mem r x y → relates mem r y x → x = y) ∧\n    (∀ x y z, mem x a → mem y a → mem z a →\n      relates mem r x y → relates mem r y z → relates mem r x z)\n  let withoutMaximal := fun {V : Type} (mem : V → V → Prop) (a r : V) =>\n    ∀ x, mem x a → ∃ y, mem y a ∧ relates mem r x y ∧ x ≠ y",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An $\\omega$-chain is a subset whose inherited order is isomorphic to the usual order on $\\omega$. A partition into $\\omega$-chains covers the entire poset by pairwise disjoint $\\omega$-chains.",
+      "id": "omega-chain-partitions",
+      "lean_fragment": "  let partitions := fun {V : Type} (mem : V → V → Prop) (omega a r : V) =>\n    ∃ d,\n      (∀ x, mem x a → ∃! c, mem c d ∧ mem x c) ∧\n      ∀ c, mem c d → subset mem c a ∧\n        ∃ f, bijectionOn mem f omega c ∧\n          ∀ i j x y, mem i omega → mem j omega → mem x c → mem y c →\n            relates mem f i x → relates mem f j y →\n            ((i = j ∨ mem i j) ↔ relates mem r x y)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a cardinal $\\kappa$, let $R(\\kappa)$ mean that the following holds for every set-sized poset $P$ with no maximal element. If every subset $S\\subseteq P$ with $|S|<\\kappa$ that has no maximal element in its inherited order admits a partition into $\\omega$-chains in that order, then $P$ admits such a partition.",
+      "id": "strict-uniform-reflection",
+      "lean_fragment": "  let reflects := fun {V : Type} (mem : V → V → Prop) (omega k : V) =>\n    ∀ a r, isPartialOrder mem a r → withoutMaximal mem a r →\n      (∀ s, subset mem s a → withoutMaximal mem s r →\n        (∃ b f, mem b k ∧ bijectionOn mem f s b) → partitions mem omega s r) →\n      partitions mem omega a r",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $\\kappa_P$ for the least cardinal satisfying $R(\\kappa)$, if such a cardinal exists. The same cardinal serves as the bound for all $P$.",
+      "id": "least-uniform-bound",
+      "lean_fragment": "  let leastReflects := fun {V : Type} (mem : V → V → Prop) (omega k : V) =>\n    isCardinal mem k ∧ reflects mem omega k ∧\n      ∀ j, mem j k → isCardinal mem j → ¬ reflects mem omega j",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If ZFC has a model, does it have a model in which $\\kappa_P$ exists and equals $\\aleph_2$, the second uncountable cardinal of that model?",
+      "id": "second-interrogative",
+      "lean_fragment": "  (∃ (V : Type) (mem : V → V → Prop), isZfc mem) →\n    ∃ (V : Type) (mem : V → V → Prop), isZfc mem ∧\n      ∃ omega k₁ k₂, isOmega mem omega ∧ nextCardinal mem omega k₁ ∧\n        nextCardinal mem k₁ k₂ ∧ leastReflects mem omega k₂",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-20a640a901968fe18137dbef781b91a3989ec9d8",
+  "reading": {
+    "en": {
+      "contribution": "This question asks whether, assuming Zermelo–Fraenkel set theory with choice has a model, there is a model in which the second uncountable cardinal is the least reflection bound that works for all posets without maximal elements.",
+      "credit": "Remi Salinas Schmeis posed the second interrogative of Question Two dot Thirty in the first arXiv version. The introduction credits Galvin's motivating conjecture and cites Stevo Todorcevic's survey for it.",
+      "motivation": "The paper asks how partitionability into omega chains reflects from sufficiently small subposets to the whole poset. It draws its motivation from Galvin's conjecture about partitions into countably many chains.",
+      "statement": "An $\\omega$-chain is a subset whose inherited order is isomorphic to the usual order on $\\omega$. A partition into $\\omega$-chains covers the entire poset by pairwise disjoint $\\omega$-chains.\n\nFor a cardinal $\\kappa$, let $R(\\kappa)$ mean that the following holds for every set-sized poset $P$ with no maximal element. If every subset $S\\subseteq P$ with $|S|<\\kappa$ that has no maximal element in its inherited order admits a partition into $\\omega$-chains in that order, then $P$ admits such a partition. Write $\\kappa_P$ for the least cardinal satisfying $R(\\kappa)$, if such a cardinal exists. The same cardinal serves as the bound for all $P$.\n\nIf ZFC has a model, does it have a model in which $\\kappa_P$ exists and equals $\\aleph_2$, the second uncountable cardinal of that model?",
+      "title": "Relative consistency of the second uncountable cardinal as the least reflection bound for omega-chain partitions"
+    },
+    "zh": {
+      "contribution": "本问假定带选择公理的策梅洛–弗兰克尔集合论有模型，询问能否找到一个该理论的模型，其中第二个不可数基数是适用于所有无极大元偏序集的最小统一反射界。",
+      "credit": "Remi Salinas Schmeis 在 arXiv 第一版第二点三零问中提出这项相对一致性问题。导论把作为动机的猜想归于 Galvin，并援引 Stevo Todorcevic 的综述。",
+      "motivation": "论文考察充分小的子偏序集可划分为欧米伽链时，整个偏序集何时也有此划分。其动机来自 Galvin 关于划分成可数多条链的猜想。",
+      "statement": "若偏序集的一个子集在继承序下与 $\\omega$ 的通常顺序同构，就称它为一条 $\\omega$ 链。划分为 $\\omega$ 链是指用两两不交的 $\\omega$ 链覆盖整个偏序集。\n\n给定基数 $\\kappa$，令 $R(\\kappa)$ 表示以下性质对每个无极大元的底集为集合的偏序集 $P$ 成立。如果 $P$ 的每个满足 $|S|<\\kappa$ 且在继承序下无极大元的子集 $S\\subseteq P$ 都能按该继承序划分为 $\\omega$ 链，那么 $P$ 也能划分为 $\\omega$ 链。若存在满足 $R(\\kappa)$ 的基数，记其中最小者为 $\\kappa_P$。所有 $P$ 共用同一个基数界。\n\n如果 ZFC 有模型，它是否有一个模型，其中 $\\kappa_P$ 存在且等于该模型的第二个不可数基数 $\\aleph_2$？",
+      "title": "欧米伽链划分的最小反射基数取第二个不可数基数的相对一致性"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-193225-4C5D-SalinasSchmeisOmegaChainPartitionAlephTwoConsistency",
+  "review_scope": {
+    "boundary_cases": "The empty poset and empty partition are allowed. In a nonempty finite poset some element is maximal. The size cut is strict, and the inherited suborder may be the entire poset if its size is below the bound.",
+    "correspondence": {
+      "conclusion": "Some model of ZFC has a least cardinal for this reflection property and that cardinal is its own second uncountable cardinal.",
+      "correspondence": "The final four lines express existence of the first model implying existence of a second model, where two immediate cardinal successors of omega end at the least reflecting cardinal.",
+      "definitions": "The relations are interpreted in models of ZFC with first-order Separation and Replacement. Posets have reflexive, transitive and antisymmetric order on their carrier. A chain block has inherited order isomorphic to the model’s omega. A partition covers the carrier exactly once.",
+      "hypotheses": "The antecedent is existence of a model of ZFC. Within the conclusion model a single cardinal is chosen before all posets. For each poset without a maximal element, the reflection premise tests every smaller subset having no maximal element in the inherited order.",
+      "reviewer": "site-review-QgESe_DI08cV-EEwp_wrQm7QiGWW51XXA7ykCh61dng",
+      "scope": "The target covers the second interrogative of Question Two dot Thirty and its shared definition. The preceding existence question asks for the bound in every model. The paper states both interrogatives explicitly.",
+      "source_statement": "On printed page thirteen the author asks, in the second sentence of Question Two dot Thirty, whether the least reflection cardinal for omega-chain partitions can be the second uncountable cardinal. The Galvin discussion on page one supplies the relative-consistency reading."
+    },
+    "dependencies": "The paper’s conventions on page two fix the inherited order and the introduction on page one fixes the consistency context. The encoding uses first-order model semantics and internal ZFC constructions, including graph restriction by Separation. The frozen target imports Mathlib.",
+    "domains": "Models are membership structures with a carrier in Lean Type. The countable first-order language has a countable model whenever it has any model, also after adjoining the one first-order reflection sentence. Each poset, subset, partition, ordinal and cardinal is internal to its model.",
+    "nonvacuity": "Example Two dot Four with an antichain of the first uncountable size gives a poset having no maximal element and no omega-chain partition. Theorem Two dot Five gives a partition for each countable subposet without maximal elements. This witnesses failure below the second uncountable cardinal.",
+    "preparer": "site-publication-20a640a901968fe18137dbef781b91a3989ec9d8",
+    "reviewer": "site-review-QgESe_DI08cV-EEwp_wrQm7QiGWW51XXA7ykCh61dng",
+    "source_sha256": "c1b9bb93c2654f95344d78fdfad4c2a360f778b51bcec2b86d35a3ecaa7de1b4",
+    "target_digest": "0ef990961330867a5c4eb4f605f9b202f06f33f2912a1edb009d858ddd498765"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Remi Salinas Schmeis"
+    ],
+    "locator": "Question Two dot Thirty, second interrogative, on printed page thirteen of the first arXiv version.",
+    "path": "README.md",
+    "prior_credit": "Remi Salinas Schmeis posed this relative-consistency question immediately after asking whether a least uniform reflection cardinal must exist. The paper credits Galvin's conjecture on countably many chains as motivation and cites Stevo Todorcevic's Combinatorial Dichotomies in Set Theory.",
+    "revision": "20a640a901968fe18137dbef781b91a3989ec9d8",
+    "sha256": "c1b9bb93c2654f95344d78fdfad4c2a360f778b51bcec2b86d35a3ecaa7de1b4"
+  },
+  "source_digest": "c1b9bb93c2654f95344d78fdfad4c2a360f778b51bcec2b86d35a3ecaa7de1b4",
+  "sources": {
+    "README.md": {
+      "sha256": "c1b9bb93c2654f95344d78fdfad4c2a360f778b51bcec2b86d35a3ecaa7de1b4"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  let isEmpty := fun {V : Type} (mem : V → V → Prop) (a : V) =>\n    ∀ x, ¬ mem x a\n  let subset := fun {V : Type} (mem : V → V → Prop) (a b : V) =>\n    ∀ x, mem x a → mem x b\n  let unorderedPair := fun {V : Type} (mem : V → V → Prop) (p a b : V) =>\n    ∀ x, mem x p ↔ x = a ∨ x = b\n  let orderedPair := fun {V : Type} (mem : V → V → Prop) (p a b : V) =>\n    ∃ s t, unorderedPair mem s a a ∧ unorderedPair mem t a b ∧ unorderedPair mem p s t\n  let relates := fun {V : Type} (mem : V → V → Prop) (r x y : V) =>\n    ∃ p, mem p r ∧ orderedPair mem p x y\n  let isSuccessor := fun {V : Type} (mem : V → V → Prop) (s a : V) =>\n    ∀ x, mem x s ↔ mem x a ∨ x = a\n  let assign := fun {V : Type} (env : ℕ → V) (i : ℕ) (a : V) (j : ℕ) =>\n    if j = i then a else env j\n  let firstOrder := fun {V : Type} (mem : V → V → Prop) (p : (ℕ → V) → Prop) =>\n    ∀ closed : ((ℕ → V) → Prop) → Prop,\n      (∀ i j : ℕ, closed (fun env : ℕ → V => env i = env j)) →\n      (∀ i j : ℕ, closed (fun env : ℕ → V => mem (env i) (env j))) →\n      (∀ q, closed q → closed (fun env => ¬ q env)) →\n      (∀ q r, closed q → closed r → closed (fun env => q env ∧ r env)) →\n      (∀ (i : ℕ) q, closed q → closed (fun env => ∃ a : V, q (assign env i a))) →\n      closed p\n  let isZfc := fun {V : Type} (mem : V → V → Prop) =>\n    (∀ a b, (∀ x, mem x a ↔ mem x b) → a = b) ∧\n    (∃ a, isEmpty mem a) ∧\n    (∀ a b, ∃ p, unorderedPair mem p a b) ∧\n    (∀ a, ∃ u, ∀ x, mem x u ↔ ∃ b, mem b a ∧ mem x b) ∧\n    (∀ a, ∃ p, ∀ x, mem x p ↔ subset mem x a) ∧\n    (∃ a, (∃ e, mem e a ∧ isEmpty mem e) ∧\n      ∀ x, mem x a → ∃ s, mem s a ∧ isSuccessor mem s x) ∧\n    (∀ a, (∃ x, mem x a) → ∃ x, mem x a ∧ ∀ y, mem y x → ¬ mem y a) ∧\n    (∀ (p : (ℕ → V) → Prop) (env : ℕ → V) (a : V), firstOrder mem p →\n      ∃ b, ∀ x, mem x b ↔ mem x a ∧ p (assign env 0 x)) ∧\n    (∀ (p : (ℕ → V) → Prop) (env : ℕ → V) (a : V), firstOrder mem p →\n      (∀ x, mem x a → ∃! y, p (assign (assign env 0 x) 1 y)) →\n      ∃ b, ∀ y, mem y b ↔ ∃ x, mem x a ∧ p (assign (assign env 0 x) 1 y)) ∧\n    (∀ a, (∀ x, mem x a → ∃ y, mem y x) →\n      ∃ g, ∀ x, mem x a →\n        ∃ y, mem y x ∧ relates mem g x y ∧ (∀ z, relates mem g x z → z = y))\n  let bijectionOn := fun {V : Type} (mem : V → V → Prop) (f a b : V) =>\n    (∀ x, mem x a → ∃! y, mem y b ∧ relates mem f x y) ∧\n    (∀ y, mem y b → ∃! x, mem x a ∧ relates mem f x y)\n  let isOrdinal := fun {V : Type} (mem : V → V → Prop) (a : V) =>\n    (∀ x, mem x a → subset mem x a) ∧\n    (∀ x y, mem x a → mem y a → x = y ∨ mem x y ∨ mem y x)\n  let isCardinal := fun {V : Type} (mem : V → V → Prop) (a : V) =>\n    isOrdinal mem a ∧ ∀ b, mem b a → ¬ ∃ f, bijectionOn mem f a b\n  let isInfiniteLimit := fun {V : Type} (mem : V → V → Prop) (a : V) =>\n    isOrdinal mem a ∧ (∃ x, mem x a) ∧\n      ∀ x, mem x a → ∃ s, mem s a ∧ isSuccessor mem s x\n  let isOmega := fun {V : Type} (mem : V → V → Prop) (a : V) =>\n    isInfiniteLimit mem a ∧ ∀ b, mem b a → ¬ isInfiniteLimit mem b\n  let nextCardinal := fun {V : Type} (mem : V → V → Prop) (a b : V) =>\n    isCardinal mem b ∧ mem a b ∧ ∀ c, mem c b → mem a c → ¬ isCardinal mem c\n  let isPartialOrder := fun {V : Type} (mem : V → V → Prop) (a r : V) =>\n    (∀ x, mem x a → relates mem r x x) ∧\n    (∀ x y, mem x a → mem y a → relates mem r x y → relates mem r y x → x = y) ∧\n    (∀ x y z, mem x a → mem y a → mem z a →\n      relates mem r x y → relates mem r y z → relates mem r x z)\n  let withoutMaximal := fun {V : Type} (mem : V → V → Prop) (a r : V) =>\n    ∀ x, mem x a → ∃ y, mem y a ∧ relates mem r x y ∧ x ≠ y\n  let partitions := fun {V : Type} (mem : V → V → Prop) (omega a r : V) =>\n    ∃ d,\n      (∀ x, mem x a → ∃! c, mem c d ∧ mem x c) ∧\n      ∀ c, mem c d → subset mem c a ∧\n        ∃ f, bijectionOn mem f omega c ∧\n          ∀ i j x y, mem i omega → mem j omega → mem x c → mem y c →\n            relates mem f i x → relates mem f j y →\n            ((i = j ∨ mem i j) ↔ relates mem r x y)\n  let reflects := fun {V : Type} (mem : V → V → Prop) (omega k : V) =>\n    ∀ a r, isPartialOrder mem a r → withoutMaximal mem a r →\n      (∀ s, subset mem s a → withoutMaximal mem s r →\n        (∃ b f, mem b k ∧ bijectionOn mem f s b) → partitions mem omega s r) →\n      partitions mem omega a r\n  let leastReflects := fun {V : Type} (mem : V → V → Prop) (omega k : V) =>\n    isCardinal mem k ∧ reflects mem omega k ∧\n      ∀ j, mem j k → isCardinal mem j → ¬ reflects mem omega j\n  (∃ (V : Type) (mem : V → V → Prop), isZfc mem) →\n    ∃ (V : Type) (mem : V → V → Prop), isZfc mem ∧\n      ∃ omega k₁ k₂, isOmega mem omega ∧ nextCardinal mem omega k₁ ∧\n        nextCardinal mem k₁ k₂ ∧ leastReflects mem omega k₂\n",
+    "state": "preparing",
+    "target_digest": "0ef990961330867a5c4eb4f605f9b202f06f33f2912a1edb009d858ddd498765"
+  },
+  "target_id": "proposition"
+}
