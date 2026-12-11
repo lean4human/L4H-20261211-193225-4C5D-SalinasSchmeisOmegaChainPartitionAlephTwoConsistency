@@ -24,6 +24,30 @@
           "value": "本题询问在带选择公理的集合论一致的前提下，能否有一个该理论的模型，其中欧米伽链划分的最小统一反射基数恰好是第二个不可数基数。"
         }
       },
+      "review": {
+        "boundary_cases": "The empty poset and empty partition are allowed. In a nonempty finite poset some element is maximal. The size cut is strict, and the inherited suborder may be the entire poset if its size is below the bound.",
+        "correspondence": {
+          "conclusion": "Some model of ZFC has a least cardinal for this reflection property and that cardinal is its own second uncountable cardinal.",
+          "correspondence": "The final four lines express existence of the first model implying existence of a second model, where two immediate cardinal successors of omega end at the least reflecting cardinal.",
+          "definitions": "The relations are interpreted in models of ZFC with first-order Separation and Replacement. Posets have reflexive, transitive and antisymmetric order on their carrier. A chain block has inherited order isomorphic to the model’s omega. A partition covers the carrier exactly once.",
+          "hypotheses": "The antecedent is existence of a model of ZFC. Within the conclusion model a single cardinal is chosen before all posets. For each poset without a maximal element, the reflection premise tests every smaller subset having no maximal element in the inherited order.",
+          "reviewer": "site-review-QgESe_DI08cV-EEwp_wrQm7QiGWW51XXA7ykCh61dng",
+          "scope": "The target covers the second interrogative of Question Two dot Thirty and its shared definition. The preceding existence question asks for the bound in every model. The paper states both interrogatives explicitly.",
+          "source_statement": "On printed page thirteen the author asks, in the second sentence of Question Two dot Thirty, whether the least reflection cardinal for omega-chain partitions can be the second uncountable cardinal. The Galvin discussion on page one supplies the relative-consistency reading."
+        },
+        "dependencies": "The paper’s conventions on page two fix the inherited order and the introduction on page one fixes the consistency context. The encoding uses first-order model semantics and internal ZFC constructions, including graph restriction by Separation. The frozen target imports Mathlib.",
+        "domains": "Models are membership structures with a carrier in Lean Type. The countable first-order language has a countable model whenever it has any model, also after adjoining the one first-order reflection sentence. Each poset, subset, partition, ordinal and cardinal is internal to its model.",
+        "evidence": {
+          "audit_sha256": "2429f847df283c17bc2a9eab66fc71da5fdcd6cd492fd91ac2d20f645cc4933a",
+          "owner_pull_request": 1,
+          "proposal_sha256": "8d8abb0977c0c4bafe765ee7df58842e05d8294109d204e545bf8fb314d6b1cb"
+        },
+        "nonvacuity": "Example Two dot Four with an antichain of the first uncountable size gives a poset having no maximal element and no omega-chain partition. Theorem Two dot Five gives a partition for each countable subposet without maximal elements. This witnesses failure below the second uncountable cardinal.",
+        "preparer": "site-publication-20a640a901968fe18137dbef781b91a3989ec9d8",
+        "reviewer": "site-review-QgESe_DI08cV-EEwp_wrQm7QiGWW51XXA7ykCh61dng",
+        "source_sha256": "c1b9bb93c2654f95344d78fdfad4c2a360f778b51bcec2b86d35a3ecaa7de1b4",
+        "target_digest": "0ef990961330867a5c4eb4f605f9b202f06f33f2912a1edb009d858ddd498765"
+      },
       "source": {
         "authors": [
           "Remi Salinas Schmeis"
@@ -34,7 +58,7 @@
         "revision": "20a640a901968fe18137dbef781b91a3989ec9d8",
         "sha256": "c1b9bb93c2654f95344d78fdfad4c2a360f778b51bcec2b86d35a3ecaa7de1b4"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "0ef990961330867a5c4eb4f605f9b202f06f33f2912a1edb009d858ddd498765"
     }
   }
