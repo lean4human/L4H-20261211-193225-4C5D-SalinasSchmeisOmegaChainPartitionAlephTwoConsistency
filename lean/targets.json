@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-193225-4C5D-SalinasSchmeisOmegaChainPartitionAlephTwoConsistency",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "An $\\omega$-chain is a subset whose inherited order is isomorphic to the usual order on $\\omega$. A partition into $\\omega$-chains covers the entire poset by pairwise disjoint $\\omega$-chains.\n\nFor a cardinal $\\kappa$, let $R(\\kappa)$ mean that the following holds for every set-sized poset $P$ with no maximal element. If every subset $S\\subseteq P$ with $|S|<\\kappa$ that has no maximal element in its inherited order admits a partition into $\\omega$-chains in that order, then $P$ admits such a partition. Write $\\kappa_P$ for the least cardinal satisfying $R(\\kappa)$, if such a cardinal exists. The same cardinal serves as the bound for all $P$.\n\nIf ZFC has a model, does it have a model in which $\\kappa_P$ exists and equals $\\aleph_2$, the second uncountable cardinal of that model?",
+          "title": "Relative consistency of the second uncountable cardinal as the least reflection bound for omega-chain partitions",
+          "value": "The question asks whether the second uncountable cardinal can be the least uniform reflection bound for partitions into omega chains in a model of ZFC, assuming ZFC is consistent."
+        },
+        "zh": {
+          "statement": "若偏序集的一个子集在继承序下与 $\\omega$ 的通常顺序同构，就称它为一条 $\\omega$ 链。划分为 $\\omega$ 链是指用两两不交的 $\\omega$ 链覆盖整个偏序集。\n\n给定基数 $\\kappa$，令 $R(\\kappa)$ 表示以下性质对每个无极大元的底集为集合的偏序集 $P$ 成立。如果 $P$ 的每个满足 $|S|<\\kappa$ 且在继承序下无极大元的子集 $S\\subseteq P$ 都能按该继承序划分为 $\\omega$ 链，那么 $P$ 也能划分为 $\\omega$ 链。若存在满足 $R(\\kappa)$ 的基数，记其中最小者为 $\\kappa_P$。所有 $P$ 共用同一个基数界。\n\n如果 ZFC 有模型，它是否有一个模型，其中 $\\kappa_P$ 存在且等于该模型的第二个不可数基数 $\\aleph_2$？",
+          "title": "欧米伽链划分的最小反射基数取第二个不可数基数的相对一致性",
+          "value": "本题询问在带选择公理的集合论一致的前提下，能否有一个该理论的模型，其中欧米伽链划分的最小统一反射基数恰好是第二个不可数基数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Remi Salinas Schmeis"
+        ],
+        "locator": "Question Two dot Thirty, second interrogative, on printed page thirteen of the first arXiv version.",
+        "path": "README.md",
+        "prior_credit": "Remi Salinas Schmeis posed this relative-consistency question immediately after asking whether a least uniform reflection cardinal must exist. The paper credits Galvin's conjecture on countably many chains as motivation and cites Stevo Todorcevic's Combinatorial Dichotomies in Set Theory.",
+        "revision": "20a640a901968fe18137dbef781b91a3989ec9d8",
+        "sha256": "c1b9bb93c2654f95344d78fdfad4c2a360f778b51bcec2b86d35a3ecaa7de1b4"
+      },
+      "state": "preparing",
+      "target_digest": "0ef990961330867a5c4eb4f605f9b202f06f33f2912a1edb009d858ddd498765"
+    }
+  }
 }
